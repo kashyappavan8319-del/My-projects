@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Typing Master Pro</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body{background:#6a5acd;color:#fff;}
+
+nav{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:15px 30px;background:rgba(0,0,0,0.2);
+  backdrop-filter:blur(10px);
+}
+nav h2{font-weight:500;}
+nav button{
+  padding:8px 15px;border:none;border-radius:8px;
+  background:#7b68ee;color:#fff;cursor:pointer;
+}
+
+.hero{
+  text-align:center;padding:40px 20px;
+}
+.hero h1{font-size:32px;margin-bottom:10px;}
+.hero p{opacity:0.8;}
+
+.container{
+  width:95%;max-width:900px;margin:auto;
+}
+
+.card{
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(12px);
+  border-radius:20px;padding:25px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+
+.text-box{
+  background:rgba(255,255,255,0.05);
+  padding:20px;border-radius:12px;
+  line-height:1.8;font-size:18px;
+  margin-bottom:15px;min-height:120px;
+}
+
+textarea{
+  width:100%;height:120px;border:none;
+  border-radius:12px;padding:15px;
+  font-size:16px;outline:none;resize:none;
+}
+
+.stats{
+  display:flex;justify-content:space-between;
+  margin-top:15px;
+}
+
+.progress{
+  margin-top:10px;height:8px;
+  background:rgba(255,255,255,0.1);
+  border-radius:10px;overflow:hidden;
+}
+.progress-bar{
+  height:100%;width:0%;
+  background:#9effa1;transition:0.3s;
+}
+
+button.main{
+  width:100%;margin-top:15px;padding:12px;
+  border:none;border-radius:12px;
+  background:#7b68ee;color:white;
+  cursor:pointer;
+}
+
+.correct{color:#9effa1;}
+.wrong{color:#ff7a7a;}
+
+.result{
+  text-align:center;margin-top:20px;display:none;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <h2>TypingMaster</h2>
+  <button onclick="startTest()">New Test</button>
+</nav>
+
+<div class="hero">
+  <h1>Improve Your Typing</h1>
+  <p>Calm, clean, and focused typing practice experience</p>
+</div>
+
+<div class="container">
+  <div class="card">
+
+    <div id="text" class="text-box"></div>
+
+    <textarea id="input" placeholder="Start typing..."></textarea>
+
+    <div class="stats">
+      <div id="wpm">WPM: 0</div>
+      <div id="accuracy">Accuracy: 100%</div>
+    </div>
+
+    <div class="progress">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+
+    <button class="main" onclick="startTest()">Restart</button>
+
+    <div id="result" class="result"></div>
+
+  </div>
+</div>
+
+<script>
+const texts=[
+"Typing is fun and easy to learn.",
+"Consistency is the key to mastering any skill in life.",
+"Advanced systems require patience precision and clarity.",
+"Technology connects people in ways never imagined before.",
+"Efficiency improves with consistent mindful practice."
+];
+
+let currentText="";
+let startTime;
+
+const textEl=document.getElementById("text");
+const inputEl=document.getElementById("input");
+const wpmEl=document.getElementById("wpm");
+const accEl=document.getElementById("accuracy");
+const progressBar=document.getElementById("progressBar");
+const resultEl=document.getElementById("result");
+
+function startTest(){
+  currentText=texts[Math.floor(Math.random()*texts.length)];
+  inputEl.value="";
+  textEl.innerHTML=currentText;
+  resultEl.style.display="none";
+  startTime=new Date();
+}
+
+function render(){
+  let html="";
+  for(let i=0;i<currentText.length;i++){
+    let char=currentText[i];
+    if(i<inputEl.value.length){
+      html+=inputEl.value[i]===char
+      ?`<span class='correct'>${char}</span>`
+      :`<span class='wrong'>${char}</span>`;
+    } else html+=char;
+  }
+  textEl.innerHTML=html;
+}
+
+inputEl.addEventListener("input",()=>{
+  render();
+
+  let typed=inputEl.value;
+  let time=(new Date()-startTime)/60000;
+
+  let correct=0;
+  for(let i=0;i<typed.length;i++){
+    if(typed[i]===currentText[i]) correct++;
+  }
+
+  let acc=typed.length?Math.round((correct/typed.length)*100):100;
+  let wpm=time?Math.round((typed.length/5)/time):0;
+
+  accEl.textContent=`Accuracy: ${acc}%`;
+  wpmEl.textContent=`WPM: ${wpm}`;
+
+  let progress=(typed.length/currentText.length)*100;
+  progressBar.style.width=progress+"%";
+
+  if(typed===currentText){
+    resultEl.style.display="block";
+    resultEl.innerHTML=`
+      <h3>Result</h3>
+      <p>Speed: ${wpm} WPM</p>
+      <p>Accuracy: ${acc}%</p>
+    `;
+  }
+});
+
+startTest();
+</script>
+
+</body>
+</html>
